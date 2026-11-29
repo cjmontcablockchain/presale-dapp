@@ -75,14 +75,15 @@ contract PresaleTest is Test {
     /// @dev The constructor pulls `maxSellingAmount` sale tokens from the deployer, so the deployer
     ///      must approve the contract's address before it exists. CREATE addresses depend only on
     ///      the deployer and its nonce, so the address can be computed in advance.
+    ///      The allowance is set with `approveFrom` instead of a pranked `approve` call: whether a
+    ///      pranked call bumps the deployer's nonce differs between Foundry versions.
     function _deployPresale(address deployer, Presale.PresaleConfig memory config) internal returns (Presale p) {
         MockERC20(config.saleToken).mint(deployer, config.maxSellingAmount);
         address predicted = vm.computeCreateAddress(deployer, vm.getNonce(deployer));
+        MockERC20(config.saleToken).approveFrom(deployer, predicted, config.maxSellingAmount);
 
-        vm.startPrank(deployer);
-        MockERC20(config.saleToken).approve(predicted, config.maxSellingAmount);
+        vm.prank(deployer);
         p = new Presale(config);
-        vm.stopPrank();
 
         assertEq(address(p), predicted);
     }

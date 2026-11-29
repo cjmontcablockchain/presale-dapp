@@ -17,4 +17,9 @@ contract MockERC20 is ERC20 {
     function mint(address to, uint256 amount) external {
         _mint(to, amount);
     }
+
+    /// @dev Test-only: sets an allowance without a call from `owner`, so the owner's nonce is untouched.
+    function approveFrom(address owner, address spender, uint256 amount) external {
+        _approve(owner, spender, amount);
+    }
 }
